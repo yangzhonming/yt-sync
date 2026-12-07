@@ -44,7 +44,7 @@
 
 | 平台 | 状态 | 说明 |
 | :--- | :---: | :--- |
-| **YouTube**（桌面端 `www.youtube.com` / 移动端 `m.youtube.com`） | **✅ 完整可用** | 完整支持播放控制、SPA 切集、广告避让、搜索选片提醒、后台听音及移动端弹窗解锁；触屏设备（`pointer: coarse`）自动启用极简触屏播放器（隐藏原生冲突浮层、Storyboard 切片预览、CC 字幕音轨抽屉、纯 CSS 全屏、右上角快捷同步开关胶囊） |
+| **YouTube**（桌面端 `www.youtube.com` / 移动端 `m.youtube.com`） | **✅ 完整可用** | 完整支持播放控制、SPA 切集、广告避让、搜索选片提醒、后台听音及移动端弹窗解锁；触屏设备（`pointer: coarse`）完全保留 YouTube 原生播放器与手势（双击快进/快退 5s、长按倍速、原生全屏等），仅在视频右上角提供交互唤醒式快捷同步胶囊与冲突页内弹窗 |
 | **哔哩哔哩（B站）**（`www.bilibili.com` 桌面版 & 手机「桌面版网站」模式） | **✅ 完整可用** | 支持桌面端与手机浏览器开「桌面版网站」同步看片；触屏设备自动启用 B 站 App 风格触控播放器（单击播/停、长按 `2.0x` 上滑锁定 + `600ms` 自动隐身/二次长按解锁、`videoshot` + `pvdata` 切片预览、统一右半屏上滑调音、原生风弹幕开关与字号/区域/透明度设置抽屉、纯 CSS 全屏、右上角快捷同步开关与片源冲突页内弹窗） |
 
 ### 💡 已知限制与使用建议（重要）
@@ -96,7 +96,8 @@
   - **纯 Popup「先看模式」**：在弹窗内随时切出同步独立快进看，退出时自动对齐同步成员（支持双人各自先看状态机）；
   - **内置快捷键与倍速插件冲突提醒**：同步中支持 `A`（`-0.1x`）、`D`（`+0.1x`）、`S`（`1.0x`）快捷键调速并右上角提示；若倍速在 600ms 内被 Global Speed 等第三方插件强行改回，自动拦截回传并弹出警告提示（15 秒冷却防刷屏）；
   - **非侵入式搜索选片提醒**：一方在 YouTube 搜索页选片时，另一方右上角浮现可点击胶囊「对方正在搜『关键词』 [一起挑片]」；
-  - **YouTube 广告避让 & 移动端解锁**：自动识别 `.ad-showing` 广告并暂挂同步；移动端拦截自动播放时展示一键点击解锁遮罩。
+  - **YouTube 广告避让 & 移动端解锁**：自动识别 `.ad-showing` 广告并暂挂同步；移动端拦截自动播放时展示一键点击解锁遮罩；
+  - **YouTube 触屏端轻量快捷同步胶囊（`v1.3.6`）**：在触屏设备访问 `m.youtube.com` / `www.youtube.com` 时完全保留原生播放器与手势（双击快进/快退 5s、长按倍速、原生全屏），仅于视频右上角挂载交互唤醒式快捷同步胶囊（`3.8s` 自动淡出、跟随全屏迁移、支持页内「跟着走 / 拉进来」冲突弹窗与双击确认断开）。
 - **哔哩哔哩（B站）全流程同步 & 手机桌面模式原生级触控接管**：
   - 完整适配 `www.bilibili.com` 播放、分 P / 合集 / 番剧切换与片尾防连环跳，自动忽略同视频参数噪音（如 `vd_source`）误触发切集，并屏蔽非可信合成键盘事件防快捷键冲突；
   - 在触屏设备（`pointer: coarse`）以桌面版访问 `www.bilibili.com` 时自动启用 [`bili-touch-player.js`](extension/content/ui/bili-touch-player.js)：提供与 B 站 App 一致的单击即播停、长按 `2.0x` 全局防卡死倍速、窗口/全屏大触控热区、原生 `videoshot` / `pvdata` 二进制索引 + 降采样 `<canvas>` 低内存切片缩略图预览、`1.0s / 2.8s` 原生分层状态栏自动收回、原生 `.bpx-player-container` 全屏复用、片尾推荐点击穿透与「原栏 / ✨ 触屏栏」热切换。
@@ -264,8 +265,7 @@ sequenceDiagram
 │   │       │   └── core-shell.js # 统一顶/底栏 UI 壳、快捷同步按钮与抽屉状态机
 │   │       ├── overlay.js        # Shadow DOM 浮层（Toast、旋转对齐胶囊、冲突与恢复 Modal）
 │   │       ├── bili-touch-player.js # 哔哩哔哩触屏播放器适配（videoshot/pvdata、选集、弹幕设置）
-│   │       ├── yt-player-bridge.js  # YouTube MAIN world 画质/Storyboard/原生字幕桥接
-│   │       └── yt-touch-player.js   # YouTube 触屏播放器适配（www/m、Storyboard、CC 字幕抽屉）
+│   │       └── yt-touch-player.js   # YouTube 触屏右上角轻量快捷同步胶囊（零侵入原生播放器）
 │   ├── popup/                    # 浏览器弹窗 UI（HTML / CSS / JS）
 │   └── icons/                    # 扩展图标（16 / 48 / 128 + SVG）
 ├── server/                       # Cloudflare Workers + Durable Objects 服务端
